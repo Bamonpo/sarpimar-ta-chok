@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // Public-to-members profiles. Only the owner can write their own.
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid
+                    && request.resource.data.uid == uid;
+      allow update: if signedIn() && request.auth.uid == uid
+                    && request.resource.data.uid == uid;
+    }
+
+    // Username claims: one doc per username, so duplicates are impossible.
+    // Create only works if the doc does not exist yet. No updates.
+    match /usernames/{name} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Conversation id = the two user ids, sorted, joined with "_"
+    match /conversations/{cid} {
+      allow read: if signedIn() && request.auth.uid in resource.data.participants;
+      allow create: if signedIn()
+                    && request.auth.uid in cid.split('_')
+                    && request.resource.data.participants.size() == 2
+                    && request.resource.data.participants.hasAll(cid.split('_'));
+      allow update: if signedIn()
+                    && request.auth.uid in resource.data.participants
+                    && request.resource.data.participants == resource.data.participants;
+
+      match /messages/{mid} {
+        allow read: if signedIn() && request.auth.uid in cid.split('_');
+        allow create: if signedIn()
+                      && request.auth.uid in cid.split('_')
+                      && request.resource.data.keys().hasOnly(['senderId', 'text', 'createdAt'])
+                      && request.resource.data.senderId == request.auth.uid
+                      && request.resource.data.text is string
+                      && request.resource.data.text.size() > 0
+                      && request.resource.data.text.size() <= 2000
+                      && request.resource.data.createdAt == request.time;
+        allow delete: if signedIn() && resource.data.senderId == request.auth.uid;
+        allow update: if false;
+      }
+    }
+  }
+}

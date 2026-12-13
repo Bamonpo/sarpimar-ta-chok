@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bamon &amp; Liset</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/animations.css"></head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar glass">
+    <h1 class="logo sm">Bamon<span class="heart">♥</span>Liset</h1>
+    <button class="me" id="meBtn" title="Edit profile"><span id="meAvatar"></span><span class="me-text"><b id="meName"></b><small id="meUser"></small></span></button>
+    <input id="search" type="search" placeholder="Find someone by username" autocomplete="off" aria-label="Search users">
+    <ul class="list" id="list"></ul>
+    <button class="ghost" id="logout">Log out</button>
+  </aside>
+  <section class="chat" id="chat">
+    <div class="empty-main" id="noChat"><h2>Pick someone to talk to</h2><p>Search for a username on the left to start a conversation.</p></div>
+    <div class="chat-inner" id="chatInner" hidden>
+      <header class="chat-head glass">
+        <button class="icon" id="back" aria-label="Back to conversations">‹</button>
+        <span id="pAvatar"></span>
+        <div class="who"><b id="pName"></b><small id="pStatus"></small></div>
+        <span class="spacer"></span>
+        <button class="pill-btn" id="hdrMe" title="Your profile" aria-label="Your profile"></button>
+        <button class="pill-btn out" id="hdrOut" aria-label="Log out" title="Log out">Log out</button>
+      </header>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <form class="composer glass" id="composer">
+        <input id="text" maxlength="2000" placeholder="Write something sweet…" autocomplete="off" aria-label="Message">
+        <button class="btn send" type="submit" aria-label="Send">Send ♥</button>
+      </form>
+    </div>
+  </section>
+</div>
+<dialog id="profile">
+  <form id="profileForm" method="dialog">
+    <h2 style="font:500 1.6rem var(--serif)">Your profile</h2>
+    <label>Display name<input id="pfName" maxlength="40" required></label>
+    <label>Photo link (https, optional)<input id="pfPhoto" type="url" placeholder="https://..."></label>
+    <p class="error" id="pfError"></p>
+    <div class="row"><button type="button" class="ghost" id="pfCancel">Cancel</button><button class="btn" type="submit">Save</button></div>
+  </form>
+</dialog>
+<script type="module" src="js/app.js"></script>
+<script type="module" src="js/chat.js"></script>
+</body></html>
